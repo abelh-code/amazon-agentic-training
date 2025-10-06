@@ -7,7 +7,7 @@
   "interface_num": 2,
   "task": {
     "user_id": "",
-    "instruction": "You are Jacqueline Sutton (jsutton@finance.com), a manager. You want to update the quantity of the holding (id: 50) to 6031.1705.",
+    "instruction": "You are Jacqueline Sutton (jsutton@finance.com), a manager. You want to update the quantity of the holding in the 'Marshall LLC Balanced Fund' from 9947.3718 to 6031.1705.",
     "actions": [
       {
         "name": "search_user_entities",
@@ -48,11 +48,38 @@
         }
       },
       {
+        "name": "search_fund_entities",
+        "arguments": {
+          "entity_type": "funds",
+          "filters": {
+            "name": "Marshall LLC Balanced Fund"
+          }
+        },
+        "output": {
+          "count": 1,
+          "entity_type": "funds",
+          "results": [
+            {
+              "created_at": "2023-02-10T19:59:25",
+              "fund_id": "24",
+              "fund_type": "private_equity_funds",
+              "manager_id": "112",
+              "name": "Marshall LLC Balanced Fund",
+              "size": 142076468.18,
+              "status": "closed",
+              "updated_at": "2025-07-05T22:18:00"
+            }
+          ],
+          "success": true
+        }
+      },
+      {
         "name": "search_portfolio_entities",
         "arguments": {
           "entity_type": "portfolio_holdings",
           "filters": {
-            "holding_id": "50"
+            "fund_id": "24",
+            "quantity": 9947.3718
           }
         },
         "output": {
@@ -77,7 +104,7 @@
           "action": "update",
           "holding_data": {
             "quantity": 6031.1705,
-            "fund_manager_approval": true
+            "fund_manager_approval": "true"
           },
           "holding_id": "50"
         },
@@ -118,7 +145,7 @@
         }
       }
     ],
-    "outputs": ["17", "50", "7", "6031.1705"],
+    "outputs": ["3501", "50"],
     "edges": [
       {
         "from": "instruction",
@@ -138,10 +165,34 @@
       },
       {
         "from": "instruction",
+        "to": "check_approval",
+        "connection": {
+          "output": "action",
+          "input": "action"
+        }
+      },
+      {
+        "from": "instruction",
+        "to": "search_fund_entities",
+        "connection": {
+          "output": "entity_type, name",
+          "input": "entity_type, filters.name"
+        }
+      },
+      {
+        "from": "search_fund_entities",
         "to": "search_portfolio_entities",
         "connection": {
-          "output": "entity_type, holding_id",
-          "input": "entity_type, filters.holding_id"
+          "output": "results[0].fund_id",
+          "input": "filters.fund_id"
+        }
+      },
+      {
+        "from": "instruction",
+        "to": "search_portfolio_entities",
+        "connection": {
+          "output": "entity_type, quantity",
+          "input": "entity_type, filters.quantity"
         }
       },
       {
@@ -193,6 +244,6 @@
         }
       }
     ],
-    "num_edges": 9
+    "num_edges": 12
   }
 }
